@@ -1,0 +1,4110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>RewardFlow — ventana a la cafetería</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ================= TOKENS ================= */
+:root{
+  --sky-top:#7c86bb;
+  --sky-mid:#a893c4;
+  --sky-bot:#f3d3e0;
+  --rain:#e4e9f6;
+  --card-rgb:250,246,238;
+  --card-alpha:.78;
+  --card-border:rgba(255,255,255,.55);
+  --accent:#df6f8e;
+  --accent-dark:#c14f6f;
+  --lavender:#a692cf;
+  --gold:#e0a94f;
+  --text:#42303a;
+  --muted:#8a7284;
+  --ring-track:rgba(255,255,255,.4);
+  --wood:#c9976a;
+  --wood-dark:#a5754c;
+  --shadow:rgba(75,45,60,.25);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --card-rgb:40,32,38;
+    --card-alpha:.72;
+    --card-border:rgba(255,255,255,.14);
+    --text:#f3e9ee;
+    --muted:#c6b3c0;
+    --ring-track:rgba(255,255,255,.14);
+    --shadow:rgba(0,0,0,.55);
+  }
+}
+
+:root[data-theme="dark"]{
+  --card-rgb:40,32,38;
+  --card-alpha:.72;
+  --card-border:rgba(255,255,255,.14);
+  --text:#f3e9ee;
+  --muted:#c6b3c0;
+  --ring-track:rgba(255,255,255,.14);
+  --shadow:rgba(0,0,0,.55);
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  min-height:100%;
+}
+
+body{
+  min-height:100vh;
+  font-family:"Quicksand",-apple-system,"Segoe UI",sans-serif;
+  color:var(--text);
+  background:
+    linear-gradient(
+      180deg,
+      var(--sky-top) 0%,
+      var(--sky-mid) 45%,
+      var(--sky-bot) 100%
+    );
+  overflow:hidden;
+  position:relative;
+}
+
+/* ================= ESCENA DE FONDO ================= */
+
+.scene{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  z-index:0;
+}
+
+.bokeh{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(2px);
+  opacity:.55;
+  pointer-events:none;
+}
+
+.mullion-v{
+  position:absolute;
+  top:0;
+  bottom:70px;
+  width:10px;
+  background:var(--wood);
+  opacity:.5;
+}
+
+.mullion-h{
+  position:absolute;
+  left:0;
+  right:0;
+  height:10px;
+  background:var(--wood);
+  opacity:.5;
+}
+
+.frame{
+  position:absolute;
+  inset:0;
+  border:14px solid var(--wood);
+  opacity:.5;
+  pointer-events:none;
+}
+
+.lights{
+  position:absolute;
+  top:22px;
+  left:16px;
+  right:16px;
+  height:20px;
+  display:flex;
+  justify-content:space-between;
+  z-index:2;
+}
+
+.bulb{
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  background:#ffe3b3;
+  box-shadow:0 0 10px 2px rgba(255,210,140,.8);
+  animation:twinkle 3.6s ease-in-out infinite;
+}
+
+.counter{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:56px;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      var(--wood) 0 26px,
+      var(--wood-dark) 26px 30px
+    );
+  border-top:4px solid #efd7b8;
+  z-index:1;
+}
+
+.raindrop{
+  position:absolute;
+  top:-40px;
+  width:2px;
+  border-radius:2px;
+  background:linear-gradient(var(--rain),transparent);
+  opacity:.55;
+  animation:fall linear infinite;
+}
+
+.plant{
+  position:absolute;
+  right:38px;
+  bottom:56px;
+  font-size:54px;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.15));
+  animation:sway 6s ease-in-out infinite;
+}
+
+.mugwrap{
+  position:absolute;
+  left:34px;
+  bottom:56px;
+  font-size:46px;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.15));
+}
+
+.steam{
+  position:absolute;
+  left:52px;
+  bottom:104px;
+  width:26px;
+  height:60px;
+  pointer-events:none;
+}
+
+.steam span{
+  position:absolute;
+  bottom:0;
+  left:50%;
+  width:6px;
+  height:6px;
+  margin-left:-3px;
+  border-radius:50%;
+  background:rgba(255,250,245,.75);
+  filter:blur(2px);
+  animation:steamrise 3.2s ease-in infinite;
+}
+
+@keyframes twinkle{
+  0%,100%{
+    opacity:.55;
+    transform:scale(.9);
+  }
+  50%{
+    opacity:1;
+    transform:scale(1.15);
+  }
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(115vh) translateX(-14px);
+  }
+}
+
+@keyframes sway{
+  0%,100%{
+    transform:rotate(-3deg);
+  }
+  50%{
+    transform:rotate(3deg);
+  }
+}
+
+@keyframes steamrise{
+  0%{
+    transform:translateY(0) translateX(0) scale(.6);
+    opacity:0;
+  }
+  15%{
+    opacity:.8;
+  }
+  100%{
+    transform:translateY(-60px) translateX(10px) scale(1.6);
+    opacity:0;
+  }
+}
+
+/* ================= TARJETA PRINCIPAL ================= */
+
+.stage{
+  position:relative;
+  z-index:3;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:26px;
+}
+
+.card{
+  width:min(760px,100%);
+  background:rgba(var(--card-rgb),var(--card-alpha));
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid var(--card-border);
+  border-radius:30px;
+  box-shadow:
+    0 30px 60px -20px var(--shadow),
+    0 2px 0 rgba(255,255,255,.4) inset;
+  overflow:hidden;
+  animation:cardIn .7s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes cardIn{
+  from{
+    opacity:0;
+    transform:translateY(18px) scale(.98);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:20px 26px;
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:0 0 auto;
+}
+
+.brand-icon{
+  font-size:26px;
+}
+
+.brand h1{
+  font-family:"Fraunces",serif;
+  font-style:italic;
+  font-weight:600;
+  font-size:22px;
+  margin:0;
+  color:var(--accent-dark);
+  letter-spacing:.2px;
+}
+
+.brand-sub{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:1px;
+}
+
+.xpwrap{
+  flex:1 1 auto;
+  min-width:120px;
+}
+
+.xptrack{
+  height:10px;
+  border-radius:6px;
+  background:var(--ring-track);
+  overflow:hidden;
+}
+
+.xpfill{
+  height:100%;
+  width:0%;
+  border-radius:6px;
+  background:linear-gradient(90deg,var(--accent),var(--gold));
+  transition:width .7s cubic-bezier(.2,.8,.2,1);
+}
+
+.xplabel{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.stats{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:2px;
+  flex:0 0 auto;
+}
+
+.streak{
+  font-weight:700;
+  color:var(--gold);
+  font-size:14px;
+  display:flex;
+  gap:5px;
+  align-items:center;
+}
+
+.flame{
+  display:inline-block;
+  animation:flicker 1.8s ease-in-out infinite;
+}
+
+@keyframes flicker{
+  0%,100%{
+    transform:scale(1) rotate(0deg);
+  }
+  50%{
+    transform:scale(1.12) rotate(-4deg);
+  }
+}
+
+.hours{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.iconbtn{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:none;
+  cursor:pointer;
+  background:rgba(255,255,255,.5);
+  color:var(--text);
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:
+    transform .18s ease,
+    background .18s ease;
+}
+
+.iconbtn:hover{
+  transform:translateY(-2px) scale(1.06);
+  background:rgba(255,255,255,.8);
+}
+
+.iconbtn:active{
+  transform:scale(.94);
+}
+
+.iconrow{
+  display:flex;
+  gap:8px;
+}
+
+.body{
+  padding:30px 26px 34px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:22px;
+}
+
+/* ================= DIAL ================= */
+
+.dialwrap{
+  position:relative;
+  width:260px;
+  height:260px;
+  touch-action:none;
+}
+
+.dialwrap svg{
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.tick{
+  stroke:var(--muted);
+  opacity:.5;
+}
+
+.knob{
+  cursor:grab;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));
+}
+
+.knob:active{
+  cursor:grabbing;
+}
+
+.dial-center{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+
+.dial-time{
+  font-family:"Fraunces",serif;
+  font-weight:600;
+  font-size:46px;
+  line-height:1;
+}
+
+.dial-caption{
+  margin-top:8px;
+  font-size:12px;
+  color:var(--muted);
+  font-weight:700;
+  text-align:center;
+}
+
+.dial-mode{
+  margin-top:4px;
+  font-size:10px;
+  color:var(--accent-dark);
+  font-weight:700;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+}
+
+/* ================= CONTROLES ================= */
+
+.controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.btn{
+  border:none;
+  border-radius:16px;
+  padding:12px 22px;
+  font-family:"Quicksand",sans-serif;
+  font-weight:700;
+  font-size:14.5px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition:
+    transform .16s ease,
+    filter .16s ease,
+    opacity .16s ease;
+}
+
+.btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+  filter:none;
+}
+
+.btn:not(:disabled):hover{
+  transform:translateY(-2px);
+  filter:brightness(1.05);
+}
+
+.btn:not(:disabled):active{
+  transform:translateY(0) scale(.97);
+}
+
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+  color:#fff;
+  box-shadow:0 8px 18px -6px rgba(200,80,110,.55);
+}
+
+.btn-secondary{
+  background:linear-gradient(135deg,var(--lavender),#8f78bd);
+  color:#fff;
+  box-shadow:0 8px 18px -6px rgba(130,100,180,.45);
+}
+
+.btn-ghost{
+  background:rgba(255,255,255,.5);
+  color:var(--text);
+}
+
+.cancel-link{
+  font-size:12px;
+  color:var(--muted);
+  text-decoration:underline;
+  cursor:pointer;
+  opacity:0;
+  height:0;
+  overflow:hidden;
+  transition:opacity .2s;
+}
+
+.cancel-link.show{
+  opacity:1;
+  height:auto;
+}
+
+/* ================= MODALES ================= */
+
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(30,20,26,.35);
+  backdrop-filter:blur(4px);
+  padding:20px;
+}
+
+.overlay.show{
+  display:flex;
+  animation:fadeIn .25s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+.modal{
+  width:min(640px,100%);
+  max-height:82vh;
+  overflow:auto;
+  background:rgba(var(--card-rgb),.96);
+  border:1px solid var(--card-border);
+  border-radius:24px;
+  padding:26px 26px 28px;
+  position:relative;
+  box-shadow:0 30px 60px -20px var(--shadow);
+  animation:modalIn .3s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes modalIn{
+  from{
+    opacity:0;
+    transform:translateY(14px) scale(.97);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+.modal h2{
+  font-family:"Fraunces",serif;
+  font-weight:600;
+  font-style:italic;
+  color:var(--accent-dark);
+  margin:0 0 4px;
+}
+
+.modal .sub{
+  font-size:12.5px;
+  color:var(--muted);
+  margin:0 0 18px;
+}
+
+.closebtn{
+  position:absolute;
+  top:16px;
+  right:16px;
+  background:none;
+  border:none;
+  font-size:18px;
+  color:var(--muted);
+  cursor:pointer;
+}
+
+/* ================= JARDÍN ================= */
+
+.park{
+  position:relative;
+  min-height:360px;
+  border-radius:22px;
+  overflow:hidden;
+  padding:34px 24px 28px;
+  background:
+    linear-gradient(
+      180deg,
+      #f8d9b8 0%,
+      #f4c6ad 46%,
+      #d8b98c 46%,
+      #cba77b 100%
+    );
+  border:6px solid #f8e5ce;
+  box-shadow:
+    inset 0 -18px 0 rgba(125,83,50,.14),
+    0 12px 24px rgba(125,83,50,.16);
+}
+
+.park:before{
+  content:"";
+  position:absolute;
+  left:7%;
+  right:7%;
+  bottom:18px;
+  height:55%;
+  border-radius:50%;
+  background:
+    radial-gradient(
+      circle at 20% 30%,
+      rgba(255,255,255,.42) 0 2px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 72% 60%,
+      rgba(255,255,255,.35) 0 2px,
+      transparent 3px
+    ),
+    linear-gradient(135deg,#d7e9b1,#b9d99e);
+  transform:perspective(420px) rotateX(48deg);
+  transform-origin:bottom;
+  box-shadow:0 12px 0 #9fc47f;
+}
+
+.park-label{
+  position:relative;
+  z-index:1;
+  text-align:center;
+  color:#765747;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.4px;
+  margin-bottom:18px;
+}
+
+.park-grid{
+  position:relative;
+  z-index:2;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:20px 12px;
+  align-items:end;
+}
+
+.park-coffee{
+  min-height:96px;
+  padding:10px 6px 8px;
+  text-align:center;
+  border-radius:18px;
+  background:rgba(255,248,235,.72);
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 8px 12px rgba(113,77,47,.13);
+  animation:grow .5s cubic-bezier(.2,1.4,.4,1);
+}
+
+.park-coffee .emoji{
+  display:block;
+  font-size:34px;
+  filter:drop-shadow(0 4px 2px rgba(96,70,45,.18));
+}
+
+.park-coffee .name{
+  font-size:11px;
+  font-weight:700;
+  color:#765747;
+  margin-top:5px;
+}
+
+.park-coffee .mins{
+  font-size:10px;
+  color:#a47762;
+  margin-top:3px;
+}
+
+.park-empty{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  padding:76px 24px 30px;
+  color:#876854;
+  font-size:13px;
+}
+
+/* ================= CSS ================= */
+
+textarea.cssbox{
+  width:100%;
+  min-height:150px;
+  border-radius:14px;
+  border:1px solid rgba(0,0,0,.12);
+  padding:12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:12.5px;
+  resize:vertical;
+  background:rgba(255,255,255,.55);
+  color:var(--text);
+}
+
+.css-actions{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+
+.file-hint{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:10px;
+}
+
+input[type=file]{
+  font-size:12px;
+}
+
+/* ================= TOASTS ================= */
+
+#toast-stack{
+  position:fixed;
+  top:22px;
+  right:22px;
+  z-index:40;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:300px;
+}
+
+.toast{
+  background:rgba(var(--card-rgb),.95);
+  border:1px solid var(--card-border);
+  border-radius:16px;
+  padding:12px 14px;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  box-shadow:0 16px 30px -10px var(--shadow);
+  animation:toastIn .35s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes toastIn{
+  from{
+    opacity:0;
+    transform:translateX(30px);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+.toast.out{
+  animation:toastOut .3s ease forwards;
+}
+
+@keyframes toastOut{
+  to{
+    opacity:0;
+    transform:translateX(30px);
+  }
+}
+
+.toast .icon{
+  font-size:24px;
+}
+
+.toast .title{
+  font-weight:700;
+  font-size:13px;
+}
+
+.toast .desc{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:2px;
+}
+
+/* ================= CELEBRACIÓN ================= */
+
+.celebration{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(20,14,18,.45);
+  cursor:pointer;
+  overflow:hidden;
+}
+
+.celebration.show{
+  display:flex;
+  animation:fadeIn .2s ease;
+}
+
+.celeb-text{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  color:#fff;
+}
+
+.celeb-headline{
+  font-family:"Fraunces",serif;
+  font-weight:600;
+  font-size:40px;
+  margin:0;
+}
+
+.celeb-headline.big{
+  font-size:52px;
+  color:var(--gold);
+}
+
+.celeb-sub{
+  font-size:16px;
+  margin-top:10px;
+  opacity:.9;
+}
+
+.celeb-hint{
+  font-size:11px;
+  margin-top:22px;
+  opacity:.6;
+}
+
+.confetti-piece{
+  position:absolute;
+  top:-20px;
+  border-radius:3px;
+  animation:confettiFall linear forwards;
+}
+
+@keyframes confettiFall{
+  to{
+    transform:
+      translateY(112vh)
+      translateX(var(--drift))
+      rotate(var(--spin));
+    opacity:.9;
+  }
+}
+
+/* ================= MÓVIL ================= */
+
+@media(max-width:560px){
+
+  .stage{
+    padding:10px;
+  }
+
+  .card{
+    border-radius:24px;
+  }
+
+  .header{
+    flex-wrap:wrap;
+    padding:16px 18px;
+  }
+
+  .brand{
+    order:1;
+  }
+
+  .iconrow{
+    order:2;
+    margin-left:auto;
+  }
+
+  .xpwrap{
+    order:3;
+    width:100%;
+  }
+
+  .stats{
+    order:4;
+  }
+
+  .body{
+    padding:20px 16px 26px;
+    gap:18px;
+  }
+
+  .dialwrap{
+    width:min(260px,72vw);
+    height:min(260px,72vw);
+  }
+
+  .dial-time{
+    font-size:38px;
+  }
+
+  .dial-caption{
+    font-size:11px;
+  }
+
+  .controls{
+    width:100%;
+  }
+
+  .btn{
+    flex:1 1 auto;
+    justify-content:center;
+    min-width:120px;
+  }
+
+  #toast-stack{
+    left:12px;
+    right:12px;
+    width:auto;
+  }
+
+  .modal{
+    padding:22px 18px 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= ESCENA ================= -->
+
+<div class="scene" id="scene">
+
+  <div class="frame"></div>
+
+  <div class="mullion-v" style="left:33%"></div>
+  <div class="mullion-v" style="left:66%"></div>
+  <div class="mullion-h" style="top:42%"></div>
+
+  <div class="lights" id="lights"></div>
+
+  <div class="counter"></div>
+
+  <div class="mugwrap">☕</div>
+  <div class="steam" id="steam"></div>
+
+</div>
+
+
+<!-- ================= APP ================= -->
+
+<div class="stage">
+
+  <div class="card">
+
+    <div class="header">
+
+      <div class="brand">
+
+        <span class="brand-icon">☕</span>
+
+        <div>
+          <h1>RewardFlow</h1>
+          <div class="brand-sub" id="levelLabel">Nivel 1</div>
+        </div>
+
+      </div>
+
+
+      <div class="xpwrap">
+
+        <div class="xptrack">
+          <div class="xpfill" id="xpFill"></div>
+        </div>
+
+        <div class="xplabel" id="xpLabel">
+          0 / 100 XP
+        </div>
+
+      </div>
+
+
+      <div class="stats">
+
+        <div class="streak">
+          <span class="flame">🔥</span>
+          <span id="streakLabel">0 días</span>
+        </div>
+
+        <div class="hours" id="hoursLabel">
+          ⏱ 0.0 h totales
+        </div>
+
+      </div>
+
+
+      <div class="iconrow">
+
+        <button
+          class="iconbtn"
+          id="gardenBtn"
+          title="Jardín de cafés"
+        >
+          🌱
+        </button>
+
+        <button
+          class="iconbtn"
+          id="cssBtn"
+          title="Personalizar fondo (CSS)"
+        >
+          🎨
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <div class="body">
+
+      <!-- ================= DIAL ================= -->
+
+      <div class="dialwrap" id="dialWrap">
+
+        <svg viewBox="0 0 260 260">
+
+          <g id="ticks"></g>
+
+          <circle
+            cx="130"
+            cy="130"
+            r="104"
+            stroke="var(--ring-track)"
+            stroke-width="14"
+            fill="none"
+          />
+
+          <circle
+            id="progressArc"
+            cx="130"
+            cy="130"
+            r="104"
+            stroke="var(--accent)"
+            stroke-width="14"
+            fill="none"
+            stroke-linecap="round"
+            transform="rotate(-90 130 130)"
+          />
+
+          <circle
+            id="knob"
+            class="knob"
+            cx="130"
+            cy="26"
+            r="12"
+            fill="#fff"
+            stroke="var(--accent-dark)"
+            stroke-width="3"
+          />
+
+        </svg>
+
+
+        <div class="dial-center">
+
+          <div
+            class="dial-time"
+            id="dialTime"
+          >
+            25:00
+          </div>
+
+          <div
+            class="dial-caption"
+            id="dialCaption"
+          >
+            Sesión de enfoque
+          </div>
+
+          <div
+            class="dial-mode"
+            id="dialMode"
+          >
+            POMODORO
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================= CONTROLES ================= -->
+
+      <div class="controls">
+
+        <button
+          class="btn btn-primary"
+          id="startBtn"
+        >
+          ▶ Iniciar sesión
+        </button>
+
+        <button
+          class="btn btn-secondary"
+          id="pauseBtn"
+          disabled
+        >
+          ⏸ Pausar
+        </button>
+
+        <button
+          class="btn btn-ghost"
+          id="finishBtn"
+          disabled
+        >
+          ⏹ Finalizar
+        </button>
+
+      </div>
+
+
+      <div
+        class="cancel-link"
+        id="cancelLink"
+      >
+        cancelar sesión sin guardar
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= JARDÍN ================= -->
+
+<div class="overlay" id="gardenOverlay">
+
+  <div class="modal">
+
+    <button
+      class="closebtn"
+      data-close
+    >
+      ✕
+    </button>
+
+    <h2>🌳 Parque de cafés</h2>
+
+    <p class="sub">
+      Cada sesión terminada añade un nuevo café a tu parque.
+      Los cafés raros aparecen con sesiones más largas.
+    </p>
+
+    <div
+      class="garden-progress"
+      id="gardenProgress"
+    >
+      0 / 14 cultivados
+    </div>
+
+    <div
+      class="park"
+      aria-label="Parque de cafés"
+    >
+
+      <div class="park-label">
+        Tu rincón de café
+      </div>
+
+      <div
+        class="park-grid"
+        id="gardenGrid"
+      ></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= CSS ================= -->
+
+<div class="overlay" id="cssOverlay">
+
+  <div class="modal">
+
+    <button
+      class="closebtn"
+      data-close
+    >
+      ✕
+    </button>
+
+    <h2>🎨 Personaliza tu ventana</h2>
+
+    <p class="sub">
+      Escribe tu propio CSS para cambiar el fondo
+      (o cualquier otra cosa). Se aplica al instante
+      y se guarda en este navegador.
+    </p>
+
+    <textarea
+      class="cssbox"
+      id="cssInput"
+      placeholder="/* Ejemplo:
+body {
+  background: url('https://tu-imagen.jpg') center/cover no-repeat !important;
+}
+*/"
+    ></textarea>
+
+    <div class="css-actions">
+
+      <button
+        class="btn btn-primary"
+        id="applyCssBtn"
+      >
+        Aplicar CSS
+      </button>
+
+      <button
+        class="btn btn-ghost"
+        id="resetCssBtn"
+      >
+        Restaurar fondo por defecto
+      </button>
+
+    </div>
+
+    <div class="file-hint">
+
+      ¿Solo quieres poner una foto?
+
+      <label
+        class="btn btn-ghost"
+        style="
+          display:inline-flex;
+          padding:6px 12px;
+          font-size:12px;
+          cursor:pointer;
+        "
+      >
+
+        elegir imagen
+
+        <input
+          type="file"
+          id="bgFile"
+          accept="image/*"
+          style="display:none"
+        >
+
+      </label>
+
+      — se convierte en CSS automáticamente arriba.
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= TOASTS ================= -->
+
+<div id="toast-stack"></div>
+
+
+<!-- ================= CELEBRACIÓN ================= -->
+
+<div
+  class="celebration"
+  id="celebration"
+>
+
+  <div class="celeb-text">
+
+    <p
+      class="celeb-headline"
+      id="celebHeadline"
+    >
+      +0 XP
+    </p>
+
+    <p
+      class="celeb-sub"
+      id="celebSub"
+    ></p>
+
+    <p class="celeb-hint">
+      (clic para continuar)
+    </p>
+
+  </div>
+
+</div>
+
+
+<style id="custom-css"></style>
+
+
+<script>
+
+/* =========================================================
+   DATOS
+========================================================= */
+
+const STORAGE_KEY = "rewardflow_data_v1";
+const CSS_KEY = "rewardflow_custom_css_v1";
+
+const XP_PER_MINUTE = 8;
+const BONUS_COMPLETED = 30;
+const BONUS_50 = 50;
+const BONUS_90 = 100;
+
+const MIN_MINUTES = 10;
+const MAX_MINUTES = 90;
+const STEP = 5;
+
+const SHORT_BREAK = 5;
+const LONG_BREAK = 15;
+const POMODOROS_BEFORE_LONG_BREAK = 4;
+
+
+/* =========================================================
+   CAFÉS
+========================================================= */
+
+const COFFEE_TIERS = [
+
+  {
+    min:10,
+    name:"Espresso Corto",
+    emoji:"☕",
+    fact:"Pequeño pero intenso: perfecto para empezar tu jardín."
+  },
+
+  {
+    min:15,
+    name:"Espresso Solo",
+    emoji:"☕",
+    fact:"Un solo trago intenso: la base de casi todo el menú de café."
+  },
+
+  {
+    min:20,
+    name:"Cortado",
+    emoji:"🥛",
+    fact:"Un chorrito de leche corta el amargor sin tapar el sabor."
+  },
+
+  {
+    min:25,
+    name:"Café Cubano",
+    emoji:"🍯",
+    fact:"Se bate con azúcar hasta lograr una espuma dorada."
+  },
+
+  {
+    min:30,
+    name:"Flat White",
+    emoji:"🌬️",
+    fact:"Microespuma sedosa sobre un espresso doble."
+  },
+
+  {
+    min:35,
+    name:"Capuchino",
+    emoji:"🎩",
+    fact:"Debe su nombre al color del hábito de los monjes capuchinos."
+  },
+
+  {
+    min:40,
+    name:"Café Bombón",
+    emoji:"🍬",
+    fact:"Espresso sobre leche condensada: dulzura en capas."
+  },
+
+  {
+    min:45,
+    name:"Mocha",
+    emoji:"🍫",
+    fact:"El cacao se une a la fiesta: café y chocolate caliente."
+  },
+
+  {
+    min:50,
+    name:"Caramel Macchiato",
+    emoji:"🦋",
+    fact:"Macchiato significa 'manchado': un toque de espresso marca la leche."
+  },
+
+  {
+    min:55,
+    name:"Affogato",
+    emoji:"🍨",
+    fact:"Un espresso caliente 'ahoga' una bola de helado."
+  },
+
+  {
+    min:60,
+    name:"Café Vienés",
+    emoji:"🎻",
+    fact:"Coronado con nata montada, como el clásico café vienés."
+  },
+
+  {
+    min:65,
+    name:"Café de Olla",
+    emoji:"🌿",
+    fact:"Canela y piloncillo hierven junto al café."
+  },
+
+  {
+    min:70,
+    name:"Café con Leche Doble",
+    emoji:"🥐",
+    fact:"Mitad café, mitad leche: un clásico para largas jornadas."
+  },
+
+  {
+    min:75,
+    name:"Café Turco",
+    emoji:"⭐",
+    fact:"Molido finísimo y sin filtrar."
+  },
+
+  {
+    min:80,
+    name:"Café de Especialidad",
+    emoji:"✨",
+    fact:"Una sesión larga merece un café especial."
+  },
+
+  {
+    min:85,
+    name:"Café Imperial",
+    emoji:"💎",
+    fact:"Reservado para quienes consiguen mantener la concentración."
+  },
+
+  {
+    min:90,
+    name:"Golden Deep Roast",
+    emoji:"👑",
+    fact:"El tueste más profundo de la casa."
+  }
+
+];
+
+
+/* =========================================================
+   DATOS DEL USUARIO
+========================================================= */
+
+function defaultData(){
+
+  return {
+    xp:0,
+    sessions:[],
+    streak:{
+      current:0,
+      longest:0,
+      last_date:null
+    }
+  };
+
+}
+
+
+function loadData(){
+
+  try{
+
+    const raw =
+      localStorage.getItem(STORAGE_KEY);
+
+    if(!raw){
+      return defaultData();
+    }
+
+    const d = JSON.parse(raw);
+
+    return Object.assign(
+      defaultData(),
+      d
+    );
+
+  }catch(e){
+
+    return defaultData();
+
+  }
+
+}
+
+
+function saveData(d){
+
+  try{
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(d)
+    );
+
+  }catch(e){}
+
+}
+
+
+/* =========================================================
+   NIVELES / XP
+========================================================= */
+
+function xpNeededForLevel(level){
+
+  return 100 + (level - 1) * 50;
+
+}
+
+
+function levelProgress(totalXp){
+
+  let level = 1;
+  let remaining = totalXp;
+
+  while(true){
+
+    const need =
+      xpNeededForLevel(level);
+
+    if(remaining < need){
+
+      return {
+        level,
+        xpInLevel:remaining,
+        xpNeeded:need
+      };
+
+    }
+
+    remaining -= need;
+    level++;
+
+  }
+
+}
+
+
+function totalHours(d){
+
+  return d.sessions.reduce(
+    (a,s)=>a+s.minutes,
+    0
+  ) / 60;
+
+}
+
+
+function unlockedTiersFor(d){
+
+  let maxMinutes = 0;
+
+  for(const s of d.sessions){
+
+    maxMinutes =
+      Math.max(
+        maxMinutes,
+        s.minutes
+      );
+
+  }
+
+  return COFFEE_TIERS
+    .filter(t => maxMinutes >= t.min)
+    .map(t => t.min);
+
+}
+
+
+/* =========================================================
+   FECHAS LOCALES
+========================================================= */
+
+function todayISO(){
+
+  const d = new Date();
+
+  const year =
+    d.getFullYear();
+
+  const month =
+    String(d.getMonth()+1)
+      .padStart(2,"0");
+
+  const day =
+    String(d.getDate())
+      .padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+
+}
+
+
+function isoDaysAgo(n){
+
+  const d = new Date();
+
+  d.setHours(12,0,0,0);
+
+  d.setDate(
+    d.getDate() - n
+  );
+
+  const year =
+    d.getFullYear();
+
+  const month =
+    String(d.getMonth()+1)
+      .padStart(2,"0");
+
+  const day =
+    String(d.getDate())
+      .padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+
+}
+
+
+/* =========================================================
+   FINALIZAR SESIÓN
+========================================================= */
+
+function finalizeSession(
+  data,
+  minutesWorked,
+  targetMinutes
+){
+
+  minutesWorked =
+    Math.max(
+      1,
+      Math.round(minutesWorked)
+    );
+
+  const before =
+    levelProgress(data.xp).level;
+
+  const beforeTiers =
+    new Set(
+      unlockedTiersFor(data)
+    );
+
+
+  let xp =
+    minutesWorked * XP_PER_MINUTE;
+
+  const completed =
+    minutesWorked >= targetMinutes;
+
+
+  if(completed){
+    xp += BONUS_COMPLETED;
+  }
+
+  if(minutesWorked >= 50){
+    xp += BONUS_50;
+  }
+
+  if(minutesWorked >= 90){
+    xp += BONUS_90;
+  }
+
+
+  data.xp += xp;
+
+  data.sessions.push({
+
+    date:todayISO(),
+
+    minutes:minutesWorked,
+
+    xp
+
+  });
+
+
+  /* Racha */
+
+  const st =
+    data.streak;
+
+  const today =
+    todayISO();
+
+
+  if(st.last_date === today){
+
+    /* mismo día */
+
+  }else if(
+    st.last_date === isoDaysAgo(1)
+  ){
+
+    st.current += 1;
+
+  }else{
+
+    st.current = 1;
+
+  }
+
+
+  st.last_date =
+    today;
+
+  st.longest =
+    Math.max(
+      st.longest,
+      st.current
+    );
+
+
+  const afterProg =
+    levelProgress(data.xp);
+
+  const afterTiers =
+    new Set(
+      unlockedTiersFor(data)
+    );
+
+
+  const newTiers =
+    COFFEE_TIERS.filter(
+      t =>
+        afterTiers.has(t.min) &&
+        !beforeTiers.has(t.min)
+    );
+
+
+  saveData(data);
+
+
+  return {
+
+    xpGained:xp,
+
+    completed,
+
+    levelBefore:before,
+
+    levelAfter:afterProg.level,
+
+    levelUp:
+      afterProg.level > before,
+
+    xpInLevel:
+      afterProg.xpInLevel,
+
+    xpNeeded:
+      afterProg.xpNeeded,
+
+    newTiers,
+
+    streak:
+      st.current
+
+  };
+
+}
+
+
+/* =========================================================
+   ESCENA
+========================================================= */
+
+function buildScene(){
+
+  const scene =
+    document.getElementById("scene");
+
+
+  /* lluvia */
+
+  for(let i=0;i<70;i++){
+
+    const d =
+      document.createElement("div");
+
+    d.className =
+      "raindrop";
+
+    const h =
+      10 + Math.random()*16;
+
+    d.style.left =
+      Math.random()*100 + "%";
+
+    d.style.height =
+      h + "px";
+
+    d.style.animationDuration =
+      (0.7 + Math.random()*0.8) + "s";
+
+    d.style.animationDelay =
+      Math.random()*2 + "s";
+
+    scene.appendChild(d);
+
+  }
+
+
+  /* bokeh */
+
+  const bokehSpecs = [
+
+    [12,18,"#ffe3b3",90],
+
+    [78,12,"#ffd6c2",70],
+
+    [42,24,"#e7c9f2",80],
+
+    [90,32,"#ffe3b3",60]
+
+  ];
+
+
+  bokehSpecs.forEach(
+    ([lx,ty,color,size]) => {
+
+      const b =
+        document.createElement("div");
+
+      b.className =
+        "bokeh";
+
+      b.style.left =
+        lx + "%";
+
+      b.style.top =
+        ty + "%";
+
+      b.style.width =
+        size + "px";
+
+      b.style.height =
+        size + "px";
+
+      b.style.background =
+        `radial-gradient(
+          circle,
+          ${color},
+          transparent 70%
+        )`;
+
+      scene.appendChild(b);
+
+    }
+  );
+
+
+  /* luces */
+
+  const lights =
+    document.getElementById("lights");
+
+
+  for(let i=0;i<12;i++){
+
+    const b =
+      document.createElement("div");
+
+    b.className =
+      "bulb";
+
+    b.style.animationDelay =
+      i * 0.28 + "s";
+
+    lights.appendChild(b);
+
+  }
+
+
+  /* vapor */
+
+  const steam =
+    document.getElementById("steam");
+
+
+  for(let i=0;i<3;i++){
+
+    const s =
+      document.createElement("span");
+
+    s.style.animationDelay =
+      i * 1.05 + "s";
+
+    s.style.left =
+      50 + (i-1)*10 + "%";
+
+    steam.appendChild(s);
+
+  }
+
+}
+
+
+/* =========================================================
+   DIAL
+========================================================= */
+
+const CX = 130;
+const CY = 130;
+const R = 104;
+
+const svgKnob =
+  document.getElementById("knob");
+
+const svgArc =
+  document.getElementById("progressArc");
+
+const CIRC =
+  2 * Math.PI * R;
+
+svgArc.setAttribute(
+  "stroke-dasharray",
+  CIRC
+);
+
+
+/*
+ * Ahora el dial representa 10 → 90 minutos.
+ */
+
+function drawTicks(){
+
+  const g =
+    document.getElementById("ticks");
+
+  const marks =
+    [10,20,30,40,50,60,70,80,90];
+
+
+  marks.forEach(v => {
+
+    const frac =
+      fracFromMinutes(v);
+
+    const ang =
+      frac * 2 * Math.PI -
+      Math.PI / 2;
+
+    const r1 = 88;
+    const r2 = 98;
+
+    const x1 =
+      CX + r1*Math.cos(ang);
+
+    const y1 =
+      CY + r1*Math.sin(ang);
+
+    const x2 =
+      CX + r2*Math.cos(ang);
+
+    const y2 =
+      CY + r2*Math.sin(ang);
+
+
+    const line =
+      document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "line"
+      );
+
+    line.setAttribute("x1",x1);
+    line.setAttribute("y1",y1);
+    line.setAttribute("x2",x2);
+    line.setAttribute("y2",y2);
+    line.setAttribute("stroke-width","2");
+    line.setAttribute("class","tick");
+
+    g.appendChild(line);
+
+  });
+
+}
+
+
+function fracFromMinutes(minutes){
+
+  return (
+    minutes - MIN_MINUTES
+  ) /
+  (
+    MAX_MINUTES - MIN_MINUTES
+  );
+
+}
+
+
+function setArc(frac,color){
+
+  const offset =
+    CIRC *
+    (
+      1 -
+      Math.min(
+        Math.max(frac,0),
+        1
+      )
+    );
+
+
+  svgArc.setAttribute(
+    "stroke-dashoffset",
+    offset
+  );
+
+
+  if(color){
+
+    svgArc.setAttribute(
+      "stroke",
+      color
+    );
+
+  }
+
+}
+
+
+function setKnobAtFrac(frac){
+
+  const ang =
+    frac * 2*Math.PI -
+    Math.PI/2;
+
+
+  svgKnob.setAttribute(
+    "cx",
+    CX + R*Math.cos(ang)
+  );
+
+  svgKnob.setAttribute(
+    "cy",
+    CY + R*Math.sin(ang)
+  );
+
+}
+
+
+function lerpColor(
+  c1,
+  c2,
+  t
+){
+
+  const a =
+    parseInt(
+      c1.slice(1),
+      16
+    );
+
+  const b =
+    parseInt(
+      c2.slice(1),
+      16
+    );
+
+
+  const ar =
+    (a >> 16) & 255;
+
+  const ag =
+    (a >> 8) & 255;
+
+  const ab =
+    a & 255;
+
+
+  const br =
+    (b >> 16) & 255;
+
+  const bg =
+    (b >> 8) & 255;
+
+  const bb =
+    b & 255;
+
+
+  const r =
+    Math.round(
+      ar + (br-ar)*t
+    );
+
+  const g =
+    Math.round(
+      ag + (bg-ag)*t
+    );
+
+  const bl =
+    Math.round(
+      ab + (bb-ab)*t
+    );
+
+
+  return "#" +
+    [r,g,bl]
+      .map(
+        x =>
+          x.toString(16)
+            .padStart(2,"0")
+      )
+      .join("");
+
+}
+
+
+let selectedMinutes = 25;
+let dragging = false;
+
+
+function updateIdleDial(){
+
+  const frac =
+    fracFromMinutes(
+      selectedMinutes
+    );
+
+
+  setArc(
+    frac,
+    "#df6f8e"
+  );
+
+  setKnobAtFrac(frac);
+
+
+  document.getElementById(
+    "dialTime"
+  ).textContent =
+    String(selectedMinutes)
+      .padStart(2,"0")
+    + ":00";
+
+
+  document.getElementById(
+    "dialCaption"
+  ).textContent =
+    "Sesión de enfoque";
+
+
+  document.getElementById(
+    "dialMode"
+  ).textContent =
+    "POMODORO";
+
+
+  svgKnob.style.display =
+    "";
+
+}
+
+
+const dialWrap =
+  document.getElementById("dialWrap");
+
+
+function angleToMinutes(
+  clientX,
+  clientY
+){
+
+  const rect =
+    dialWrap.getBoundingClientRect();
+
+
+  const scale =
+    260 / rect.width;
+
+
+  const x =
+    (clientX - rect.left) *
+    scale - CX;
+
+  const y =
+    (clientY - rect.top) *
+    scale - CY;
+
+
+  let ang =
+    Math.atan2(y,x) +
+    Math.PI/2;
+
+
+  if(ang < 0){
+    ang += 2*Math.PI;
+  }
+
+
+  const frac =
+    ang / (2*Math.PI);
+
+
+  let mins =
+    MIN_MINUTES +
+    frac *
+    (
+      MAX_MINUTES -
+      MIN_MINUTES
+    );
+
+
+  mins =
+    Math.round(mins / STEP) *
+    STEP;
+
+
+  return Math.min(
+    MAX_MINUTES,
+    Math.max(
+      MIN_MINUTES,
+      mins
+    )
+  );
+
+}
+
+
+function pointerDown(e){
+
+  if(app.state !== "idle"){
+    return;
+  }
+
+  dragging = true;
+
+  pointerMove(e);
+
+}
+
+
+function pointerMove(e){
+
+  if(!dragging){
+    return;
+  }
+
+
+  const point =
+    e.touches
+      ? e.touches[0]
+      : e;
+
+
+  selectedMinutes =
+    angleToMinutes(
+      point.clientX,
+      point.clientY
+    );
+
+
+  updateIdleDial();
+
+  e.preventDefault();
+
+}
+
+
+function pointerUp(){
+
+  dragging = false;
+
+}
+
+
+dialWrap.addEventListener(
+  "mousedown",
+  pointerDown
+);
+
+window.addEventListener(
+  "mousemove",
+  pointerMove
+);
+
+window.addEventListener(
+  "mouseup",
+  pointerUp
+);
+
+dialWrap.addEventListener(
+  "touchstart",
+  pointerDown,
+  {passive:false}
+);
+
+window.addEventListener(
+  "touchmove",
+  pointerMove,
+  {passive:false}
+);
+
+window.addEventListener(
+  "touchend",
+  pointerUp
+);
+
+
+/* =========================================================
+   APP / TEMPORIZADOR
+========================================================= */
+
+const app = {
+
+  state:"idle",
+
+  mode:"focus",
+
+  elapsed:0,
+
+  target:0,
+
+  startedAt:null,
+
+  tickId:null,
+
+  data:loadData(),
+
+  pomodoros:0
+
+};
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+function refreshHeader(){
+
+  const {
+    level,
+    xpInLevel,
+    xpNeeded
+  } =
+    levelProgress(
+      app.data.xp
+    );
+
+
+  document.getElementById(
+    "levelLabel"
+  ).textContent =
+    "Nivel " + level;
+
+
+  document.getElementById(
+    "xpLabel"
+  ).textContent =
+    xpInLevel +
+    " / " +
+    xpNeeded +
+    " XP";
+
+
+  document.getElementById(
+    "xpFill"
+  ).style.width =
+    Math.min(
+      100,
+      (xpInLevel/xpNeeded)*100
+    ) + "%";
+
+
+  document.getElementById(
+    "streakLabel"
+  ).textContent =
+    app.data.streak.current +
+    " días";
+
+
+  document.getElementById(
+    "hoursLabel"
+  ).textContent =
+    "⏱ " +
+    totalHours(app.data)
+      .toFixed(1) +
+    " h totales";
+
+}
+
+
+/* =========================================================
+   TIEMPO
+========================================================= */
+
+function mmss(totalSeconds){
+
+  totalSeconds =
+    Math.max(
+      0,
+      Math.ceil(totalSeconds)
+    );
+
+
+  const m =
+    Math.floor(
+      totalSeconds / 60
+    );
+
+  const s =
+    totalSeconds % 60;
+
+
+  return (
+    String(m).padStart(2,"0") +
+    ":" +
+    String(s).padStart(2,"0")
+  );
+
+}
+
+
+/* =========================================================
+   CONTROLES
+========================================================= */
+
+function setControlsRunning(running){
+
+  const startBtn =
+    document.getElementById(
+      "startBtn"
+    );
+
+  const pauseBtn =
+    document.getElementById(
+      "pauseBtn"
+    );
+
+  const finishBtn =
+    document.getElementById(
+      "finishBtn"
+    );
+
+
+  startBtn.disabled =
+    running;
+
+
+  pauseBtn.disabled =
+    !running &&
+    app.state !== "paused";
+
+
+  finishBtn.disabled =
+    !running &&
+    app.state !== "paused";
+
+
+  dialWrap.style.pointerEvents =
+    running ||
+    app.state === "paused"
+      ? "none"
+      : "";
+
+
+  svgKnob.style.display =
+    running ||
+    app.state === "paused"
+      ? "none"
+      : "";
+
+}
+
+
+/* =========================================================
+   NOTIFICACIONES
+========================================================= */
+
+let notifAsked = false;
+
+
+function ensureNotifPermission(){
+
+  if(notifAsked){
+    return;
+  }
+
+  notifAsked = true;
+
+
+  if(
+    "Notification" in window &&
+    Notification.permission === "default"
+  ){
+
+    Notification.requestPermission();
+
+  }
+
+}
+
+
+function notify(title,body){
+
+  try{
+
+    if(
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ){
+
+      new Notification(
+        title,
+        {body}
+      );
+
+    }
+
+  }catch(e){}
+
+}
+
+
+/* =========================================================
+   MOSTRAR ESTADO
+========================================================= */
+
+function setFocusDisplay(){
+
+  const remaining =
+    Math.max(
+      0,
+      app.target - app.elapsed
+    );
+
+
+  const frac =
+    Math.min(
+      app.elapsed / app.target,
+      1
+    );
+
+
+  const color =
+    lerpColor(
+      "#df6f8e",
+      "#e0a94f",
+      frac
+    );
+
+
+  setArc(
+    frac,
+    color
+  );
+
+
+  document.getElementById(
+    "dialTime"
+  ).textContent =
+    mmss(remaining);
+
+
+  document.getElementById(
+    "dialCaption"
+  ).textContent =
+    app.state === "paused"
+      ? "Sesión pausada"
+      : "Enfocándote…";
+
+
+  document.getElementById(
+    "dialMode"
+  ).textContent =
+    "POMODORO";
+
+}
+
+
+function setBreakDisplay(){
+
+  const remaining =
+    Math.max(
+      0,
+      app.target - app.elapsed
+    );
+
+
+  const frac =
+    Math.min(
+      app.elapsed / app.target,
+      1
+    );
+
+
+  setArc(
+    frac,
+    "#a692cf"
+  );
+
+
+  document.getElementById(
+    "dialTime"
+  ).textContent =
+    mmss(remaining);
+
+
+  document.getElementById(
+    "dialCaption"
+  ).textContent =
+    app.state === "paused"
+      ? "Descanso pausado"
+      : "Tómate un respiro";
+
+
+  document.getElementById(
+    "dialMode"
+  ).textContent =
+    app.target === LONG_BREAK * 60
+      ? "DESCANSO LARGO"
+      : "DESCANSO";
+
+}
+
+
+/* =========================================================
+   INICIAR TEMPORIZADOR
+========================================================= */
+
+function startTimer(){
+
+  clearTimeout(app.tickId);
+
+
+  app.state =
+    "running";
+
+
+  app.startedAt =
+    Date.now() -
+    app.elapsed * 1000;
+
+
+  setControlsRunning(true);
+
+  tick();
+
+}
+
+
+function startFocus(){
+
+  ensureNotifPermission();
+
+
+  app.mode =
+    "focus";
+
+
+  app.elapsed =
+    0;
+
+
+  app.target =
+    selectedMinutes * 60;
+
+
+  document.getElementById(
+    "startBtn"
+  ).textContent =
+    "▶ Enfocándome…";
+
+
+  document.getElementById(
+    "cancelLink"
+  ).classList.add("show");
+
+
+  startTimer();
+
+}
+
+
+document.getElementById(
+  "startBtn"
+).addEventListener(
+  "click",
+  () => {
+
+    if(app.state === "idle"){
+
+      if(app.mode === "break"){
+
+        startTimer();
+
+      }else{
+
+        startFocus();
+
+      }
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   TICK — BASADO EN TIMESTAMP
+========================================================= */
+
+function tick(){
+
+  if(
+    app.state !== "running"
+  ){
+
+    return;
+
+  }
+
+
+  const now =
+    Date.now();
+
+
+  app.elapsed =
+    Math.min(
+      app.target,
+      Math.floor(
+        (now - app.startedAt) /
+        1000
+      )
+    );
+
+
+  if(app.mode === "focus"){
+
+    setFocusDisplay();
+
+  }else{
+
+    setBreakDisplay();
+
+  }
+
+
+  if(
+    app.elapsed >=
+    app.target
+  ){
+
+    if(app.mode === "focus"){
+
+      completeFocus();
+
+    }else{
+
+      completeBreak();
+
+    }
+
+    return;
+
+  }
+
+
+  app.tickId =
+    setTimeout(
+      tick,
+      250
+    );
+
+}
+
+
+/* =========================================================
+   COMPLETAR POMODORO
+========================================================= */
+
+function completeFocus(){
+
+  clearTimeout(
+    app.tickId
+  );
+
+
+  app.elapsed =
+    app.target;
+
+
+  setFocusDisplay();
+
+
+  const minutesWorked =
+    selectedMinutes;
+
+
+  const result =
+    finalizeSession(
+      app.data,
+      minutesWorked,
+      selectedMinutes
+    );
+
+
+  app.pomodoros++;
+
+
+  refreshHeader();
+
+
+  celebrate(
+    result,
+    minutesWorked
+  );
+
+
+  notify(
+    "🍅 ¡Pomodoro completado!",
+    "Has completado " +
+    minutesWorked +
+    " minutos de concentración."
+  );
+
+
+  /*
+   * Cada 4 Pomodoros:
+   * descanso largo.
+   */
+
+  const longBreak =
+    app.pomodoros %
+    POMODOROS_BEFORE_LONG_BREAK === 0;
+
+
+  const breakMinutes =
+    longBreak
+      ? LONG_BREAK
+      : SHORT_BREAK;
+
+
+  setTimeout(
+    () => {
+
+      startBreak(
+        breakMinutes,
+        longBreak
+      );
+
+    },
+    700
+  );
+
+}
+
+
+/* =========================================================
+   INICIAR DESCANSO
+========================================================= */
+
+function startBreak(
+  minutes,
+  longBreak
+){
+
+  clearTimeout(
+    app.tickId
+  );
+
+
+  app.mode =
+    "break";
+
+
+  app.state =
+    "running";
+
+
+  app.elapsed =
+    0;
+
+
+  app.target =
+    minutes * 60;
+
+
+  app.startedAt =
+    Date.now();
+
+
+  document.getElementById(
+    "startBtn"
+  ).textContent =
+    "☕ Descanso en curso";
+
+
+  document.getElementById(
+    "pauseBtn"
+  ).textContent =
+    "⏸ Pausar";
+
+
+  document.getElementById(
+    "finishBtn"
+  ).textContent =
+    "⏭ Saltar descanso";
+
+
+  document.getElementById(
+    "cancelLink"
+  ).classList.add("show");
+
+
+  setControlsRunning(true);
+
+  setBreakDisplay();
+
+  tick();
+
+
+  showToast(
+
+    longBreak
+      ? "🌿"
+      : "☕",
+
+    longBreak
+      ? "Descanso largo"
+      : "Hora de descansar",
+
+    longBreak
+      ? "Has completado 4 Pomodoros. Tómate 15 minutos."
+      : "Tómate 5 minutos antes del siguiente Pomodoro."
+
+  );
+
+
+  notify(
+
+    longBreak
+      ? "🌿 Descanso largo"
+      : "☕ Hora de descansar",
+
+    longBreak
+      ? "Descansa 15 minutos."
+      : "Descansa 5 minutos."
+
+  );
+
+}
+
+
+/* =========================================================
+   COMPLETAR DESCANSO
+========================================================= */
+
+function completeBreak(){
+
+  clearTimeout(
+    app.tickId
+  );
+
+
+  app.elapsed =
+    app.target;
+
+
+  setBreakDisplay();
+
+
+  notify(
+    "☕ Descanso terminado",
+    "Cuando estés listo, empieza otro Pomodoro."
+  );
+
+
+  showToast(
+    "🍅",
+    "Descanso terminado",
+    "Cuando estés listo, comienza el siguiente Pomodoro."
+  );
+
+
+  resetToIdle();
+
+}
+
+
+/* =========================================================
+   PAUSAR / REANUDAR
+========================================================= */
+
+document.getElementById(
+  "pauseBtn"
+).addEventListener(
+  "click",
+  () => {
+
+    const btn =
+      document.getElementById(
+        "pauseBtn"
+      );
+
+
+    if(
+      app.state === "running"
+    ){
+
+      /*
+       * Guardamos el tiempo exacto
+       * antes de pausar.
+       */
+
+      app.elapsed =
+        Math.min(
+          app.target,
+          Math.floor(
+            (Date.now() -
+             app.startedAt) /
+            1000
+          )
+        );
+
+
+      app.state =
+        "paused";
+
+
+      clearTimeout(
+        app.tickId
+      );
+
+
+      btn.textContent =
+        "▶ Reanudar";
+
+
+      if(app.mode === "focus"){
+
+        setFocusDisplay();
+
+      }else{
+
+        setBreakDisplay();
+
+      }
+
+
+      setControlsRunning(false);
+
+
+    }else if(
+      app.state === "paused"
+    ){
+
+      btn.textContent =
+        "⏸ Pausar";
+
+
+      startTimer();
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   FINALIZAR / SALTAR
+========================================================= */
+
+document.getElementById(
+  "finishBtn"
+).addEventListener(
+  "click",
+  () => {
+
+    if(
+      app.mode === "break"
+    ){
+
+      /*
+       * Saltar descanso.
+       */
+
+      clearTimeout(
+        app.tickId
+      );
+
+      resetToIdle();
+
+      showToast(
+        "🍅",
+        "Descanso saltado",
+        "Puedes comenzar otro Pomodoro cuando quieras."
+      );
+
+      return;
+
+    }
+
+
+    /*
+     * Finalizar Pomodoro manualmente.
+     */
+
+    endSession(false);
+
+  }
+);
+
+
+/* =========================================================
+   FINALIZAR SESIÓN MANUALMENTE
+========================================================= */
+
+function endSession(auto){
+
+  clearTimeout(
+    app.tickId
+  );
+
+
+  if(
+    app.mode !== "focus"
+  ){
+
+    resetToIdle();
+    return;
+
+  }
+
+
+  const minutesWorked =
+    app.elapsed / 60;
+
+
+  if(
+    minutesWorked < 0.2
+  ){
+
+    resetToIdle();
+    return;
+
+  }
+
+
+  const targetMinutes =
+    selectedMinutes;
+
+
+  const result =
+    finalizeSession(
+      app.data,
+      minutesWorked,
+      targetMinutes
+    );
+
+
+  app.pomodoros++;
+
+
+  refreshHeader();
+
+
+  celebrate(
+    result,
+    Math.round(minutesWorked)
+  );
+
+
+  /*
+   * Si se termina manualmente,
+   * también hay descanso.
+   */
+
+  const longBreak =
+    app.pomodoros %
+    POMODOROS_BEFORE_LONG_BREAK === 0;
+
+
+  const breakMinutes =
+    longBreak
+      ? LONG_BREAK
+      : SHORT_BREAK;
+
+
+  setTimeout(
+    () => {
+
+      startBreak(
+        breakMinutes,
+        longBreak
+      );
+
+    },
+    700
+  );
+
+}
+
+
+/* =========================================================
+   CANCELAR
+========================================================= */
+
+document.getElementById(
+  "cancelLink"
+).addEventListener(
+  "click",
+  () => {
+
+    clearTimeout(
+      app.tickId
+    );
+
+
+    app.state =
+      "idle";
+
+
+    app.mode =
+      "focus";
+
+
+    app.elapsed =
+      0;
+
+
+    app.target =
+      0;
+
+
+    app.startedAt =
+      null;
+
+
+    resetToIdle();
+
+  }
+);
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetToIdle(){
+
+  clearTimeout(
+    app.tickId
+  );
+
+
+  app.state =
+    "idle";
+
+
+  app.mode =
+    "focus";
+
+
+  app.elapsed =
+    0;
+
+
+  app.target =
+    0;
+
+
+  app.startedAt =
+    null;
+
+
+  document.getElementById(
+    "startBtn"
+  ).textContent =
+    "▶ Iniciar sesión";
+
+
+  document.getElementById(
+    "pauseBtn"
+  ).textContent =
+    "⏸ Pausar";
+
+
+  document.getElementById(
+    "finishBtn"
+  ).textContent =
+    "⏹ Finalizar";
+
+
+  document.getElementById(
+    "cancelLink"
+  ).classList.remove("show");
+
+
+  setControlsRunning(false);
+
+  updateIdleDial();
+
+}
+
+
+function resetControls(){
+
+  resetToIdle();
+
+}
+
+
+/* =========================================================
+   CELEBRACIÓN
+========================================================= */
+
+function celebrate(
+  result,
+  mins
+){
+
+  let headline =
+    "+" +
+    result.xpGained +
+    " XP";
+
+
+  let sub =
+    "Sesión de " +
+    mins +
+    " min completada";
+
+
+  let big = false;
+
+
+  if(result.levelUp){
+
+    headline =
+      "🎉 ¡Nivel " +
+      result.levelAfter +
+      "!";
+
+
+    sub =
+      "+" +
+      result.xpGained +
+      " XP — sigue así";
+
+
+    big = true;
+
+  }
+
+
+  showCelebration(
+    headline,
+    sub,
+    big
+  );
+
+
+  result.newTiers
+    .forEach(
+      (tier,idx) => {
+
+        setTimeout(
+          () => {
+
+            showToast(
+              tier.emoji,
+              "Nuevo café: " +
+              tier.name,
+              tier.fact
+            );
+
+          },
+          650 +
+          idx*900
+        );
+
+      }
+    );
+
+}
+
+
+function showCelebration(
+  headline,
+  sub,
+  big
+){
+
+  const overlay =
+    document.getElementById(
+      "celebration"
+    );
+
+
+  const h =
+    document.getElementById(
+      "celebHeadline"
+    );
+
+
+  const s =
+    document.getElementById(
+      "celebSub"
+    );
+
+
+  h.textContent =
+    headline;
+
+
+  h.className =
+    "celeb-headline" +
+    (
+      big
+        ? " big"
+        : ""
+    );
+
+
+  s.textContent =
+    sub;
+
+
+  document
+    .querySelectorAll(
+      ".confetti-piece"
+    )
+    .forEach(
+      n => n.remove()
+    );
+
+
+  const colors = [
+
+    "#df6f8e",
+    "#a692cf",
+    "#e0a94f",
+    "#9fd0bd",
+    "#a9c6e0",
+    "#fdf6f0"
+
+  ];
+
+
+  const n =
+    big ? 90 : 55;
+
+
+  for(let i=0;i<n;i++){
+
+    const p =
+      document.createElement(
+        "div"
+      );
+
+
+    p.className =
+      "confetti-piece";
+
+
+    const size =
+      5 + Math.random()*7;
+
+
+    p.style.width =
+      size + "px";
+
+    p.style.height =
+      size + "px";
+
+
+    p.style.left =
+      Math.random()*100 + "%";
+
+
+    p.style.background =
+      colors[
+        Math.floor(
+          Math.random() *
+          colors.length
+        )
+      ];
+
+
+    p.style.setProperty(
+      "--drift",
+      (
+        Math.random()*160-80
+      ) + "px"
+    );
+
+
+    p.style.setProperty(
+      "--spin",
+      (
+        Math.random()*520-260
+      ) + "deg"
+    );
+
+
+    p.style.animationDuration =
+      (
+        2.4 +
+        Math.random()*1.4
+      ) + "s";
+
+
+    p.style.animationDelay =
+      Math.random()*0.4 + "s";
+
+
+    overlay.appendChild(p);
+
+  }
+
+
+  overlay.classList.add(
+    "show"
+  );
+
+
+  const close =
+    () =>
+      overlay.classList.remove(
+        "show"
+      );
+
+
+  overlay.onclick =
+    close;
+
+
+  setTimeout(
+    close,
+    3200
+  );
+
+}
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+function showToast(
+  icon,
+  title,
+  desc
+){
+
+  const stack =
+    document.getElementById(
+      "toast-stack"
+    );
+
+
+  const t =
+    document.createElement(
+      "div"
+    );
+
+
+  t.className =
+    "toast";
+
+
+  t.innerHTML = `
+
+    <div class="icon">
+      ${icon}
+    </div>
+
+    <div>
+
+      <div class="title">
+        ${title}
+      </div>
+
+      <div class="desc">
+        ${desc}
+      </div>
+
+    </div>
+
+  `;
+
+
+  stack.appendChild(t);
+
+
+  setTimeout(
+    () => {
+
+      t.classList.add(
+        "out"
+      );
+
+
+      setTimeout(
+        () => t.remove(),
+        320
+      );
+
+    },
+    3400
+  );
+
+}
+
+
+/* =========================================================
+   JARDÍN
+========================================================= */
+
+function renderGarden(){
+
+  const grid =
+    document.getElementById(
+      "gardenGrid"
+    );
+
+
+  grid.innerHTML =
+    "";
+
+
+  const unlocked =
+    new Set(
+      unlockedTiersFor(
+        app.data
+      )
+    );
+
+
+  document.getElementById(
+    "gardenProgress"
+  ).textContent =
+    unlocked.size +
+    " / " +
+    COFFEE_TIERS.length +
+    " cultivados";
+
+
+  const grown =
+    COFFEE_TIERS.filter(
+      tier =>
+        unlocked.has(
+          tier.min
+        )
+    );
+
+
+  if(!grown.length){
+
+    grid.innerHTML = `
+
+      <div class="park-empty">
+
+        Completa tu primera sesión
+        para plantar tu primer café.
+
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+
+  grown.forEach(
+    tier => {
+
+      const div =
+        document.createElement(
+          "div"
+        );
+
+
+      div.className =
+        "park-coffee";
+
+
+      div.title =
+        tier.fact;
+
+
+      div.innerHTML = `
+
+        <span class="emoji">
+          ${tier.emoji}
+        </span>
+
+        <div class="name">
+          ${tier.name}
+        </div>
+
+        <div class="mins">
+          ${tier.min} min
+        </div>
+
+      `;
+
+
+      grid.appendChild(div);
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   MODALES
+========================================================= */
+
+function openOverlay(id){
+
+  document
+    .getElementById(id)
+    .classList.add("show");
+
+}
+
+
+function closeOverlay(id){
+
+  document
+    .getElementById(id)
+    .classList.remove("show");
+
+}
+
+
+document
+  .querySelectorAll("[data-close]")
+  .forEach(
+    btn => {
+
+      btn.addEventListener(
+        "click",
+        e =>
+          closeOverlay(
+            e.target
+              .closest(".overlay")
+              .id
+          )
+      );
+
+    }
+  );
+
+
+document
+  .querySelectorAll(".overlay")
+  .forEach(
+    ov => {
+
+      ov.addEventListener(
+        "click",
+        e => {
+
+          if(
+            e.target === ov
+          ){
+
+            closeOverlay(
+              ov.id
+            );
+
+          }
+
+        }
+      );
+
+    }
+  );
+
+
+document.getElementById(
+  "gardenBtn"
+).addEventListener(
+  "click",
+  () => {
+
+    renderGarden();
+
+    openOverlay(
+      "gardenOverlay"
+    );
+
+  }
+);
+
+
+document.getElementById(
+  "cssBtn"
+).addEventListener(
+  "click",
+  () =>
+    openOverlay(
+      "cssOverlay"
+    )
+);
+
+
+/* =========================================================
+   CSS PERSONALIZADO
+========================================================= */
+
+const customStyleTag =
+  document.getElementById(
+    "custom-css"
+  );
+
+
+function applyCustomCss(css){
+
+  customStyleTag.textContent =
+    css || "";
+
+}
+
+
+function loadCustomCss(){
+
+  try{
+
+    const saved =
+      localStorage.getItem(
+        CSS_KEY
+      );
+
+
+    if(saved){
+
+      document.getElementById(
+        "cssInput"
+      ).value =
+        saved;
+
+
+      applyCustomCss(
+        saved
+      );
+
+    }
+
+  }catch(e){}
+
+}
+
+
+document.getElementById(
+  "applyCssBtn"
+).addEventListener(
+  "click",
+  () => {
+
+    const css =
+      document.getElementById(
+        "cssInput"
+      ).value;
+
+
+    applyCustomCss(css);
+
+
+    try{
+
+      localStorage.setItem(
+        CSS_KEY,
+        css
+      );
+
+    }catch(e){}
+
+
+    showToast(
+      "🎨",
+      "Fondo actualizado",
+      "Tu CSS se aplicó y quedó guardado en este navegador"
+    );
+
+  }
+);
+
+
+document.getElementById(
+  "resetCssBtn"
+).addEventListener(
+  "click",
+  () => {
+
+    document.getElementById(
+      "cssInput"
+    ).value =
+      "";
+
+
+    applyCustomCss(
+      ""
+    );
+
+
+    try{
+
+      localStorage.removeItem(
+        CSS_KEY
+      );
+
+    }catch(e){}
+
+
+    showToast(
+      "☕",
+      "Fondo restaurado",
+      "Volviste a la ventana de cafetería original"
+    );
+
+  }
+);
+
+
+document.getElementById(
+  "bgFile"
+).addEventListener(
+  "change",
+  e => {
+
+    const file =
+      e.target.files[0];
+
+
+    if(!file){
+      return;
+    }
+
+
+    const reader =
+      new FileReader();
+
+
+    reader.onload =
+      () => {
+
+        const css = `
+
+body {
+  background:
+    url('${reader.result}')
+    center/cover
+    no-repeat
+    fixed !important;
+}
+
+        `;
+
+
+        document.getElementById(
+          "cssInput"
+        ).value =
+          css;
+
+
+        applyCustomCss(
+          css
+        );
+
+
+        try{
+
+          localStorage.setItem(
+            CSS_KEY,
+            css
+          );
+
+        }catch(e){}
+
+
+        showToast(
+          "🖼️",
+          "Imagen aplicada",
+          "Tu foto ya es el fondo de la ventana"
+        );
+
+      };
+
+
+    reader.readAsDataURL(
+      file
+    );
+
+  }
+);
+
+
+/* =========================================================
+   INICIALIZACIÓN
+========================================================= */
+
+buildScene();
+
+drawTicks();
+
+loadCustomCss();
+
+refreshHeader();
+
+updateIdleDial();
+
+setControlsRunning(false);
+
+
+/* =========================================================
+   SERVICE WORKER PARA PWA
+========================================================= */
+
+if(
+  "serviceWorker" in navigator
+){
+
+  window.addEventListener(
+    "load",
+    () => {
+
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(
+          () =>
+            console.log(
+              "RewardFlow: modo offline activado"
+            )
+        )
+        .catch(
+          error =>
+            console.error(
+              "RewardFlow Service Worker:",
+              error
+            )
+        );
+
+    }
+  );
+
+}
+
+</script>
+
+</body>
+</html>
