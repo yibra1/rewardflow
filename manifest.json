@@ -1,0 +1,18 @@
+{
+  "name": "RewardFlow",
+  "short_name": "RewardFlow",
+  "description": "Una ventana a la cafetería para tus sesiones de concentración.",
+  "start_url": "./rewardflow.html",
+  "display": "standalone",
+  "background_color": "#f3d3e0",
+  "theme_color": "#df6f8e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./reward-flow-cafe.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
