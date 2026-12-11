@@ -6,7 +6,7 @@ set -e
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Archivos de la aplicación
-HTML_FILE="$APP_DIR/rewardflow.html"
+HTML_FILE="$APP_DIR/index.html"
 ICON_FILE="$APP_DIR/reward-flow-cafe.svg"
 
 # Comprobar que existen
